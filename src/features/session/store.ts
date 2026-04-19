@@ -5,6 +5,7 @@ import {
   beginSession,
   createInitialGameState,
   hydratePreferences,
+  hydrateSession,
   interruptVisibility,
   passTurn,
   removePlayer,
@@ -15,6 +16,7 @@ import {
   updatePreference,
 } from '../../domains/game/service'
 import type {
+  AppMode,
   GameState,
   PreferenceKey,
   Preferences,
@@ -46,23 +48,21 @@ interface GameSessionActions {
   resetSession: () => void
   updatePreference: (key: PreferenceKey, value: boolean) => void
   hydratePreferences: (preferences: Partial<Preferences>) => void
-  setNow: (now: number) => void
-  setAudioLevel: (audioLevel: number) => void
+  hydrateSession: (game: GameState) => void
+  setAppMode: (appMode: AppMode) => void
   setCapabilities: (patch: Partial<CapabilityState>) => void
 }
 
 interface GameSessionStore {
   game: GameState
-  now: number
-  audioLevel: number
+  appMode: AppMode
   capabilities: CapabilityState
   actions: GameSessionActions
 }
 
 export const useGameSessionStore = create<GameSessionStore>((set) => ({
   game: createInitialGameState(),
-  now: Date.now(),
-  audioLevel: 0,
+  appMode: 'play',
   capabilities: {
     audioSupported: false,
     audioReady: false,
@@ -90,13 +90,11 @@ export const useGameSessionStore = create<GameSessionStore>((set) => ({
     startRound(startedAt, randomness) {
       set((state) => ({
         game: startRound(state.game, startedAt, randomness),
-        now: startedAt,
       }))
     },
     passToken(timestamp) {
       set((state) => ({
         game: passTurn(state.game, timestamp),
-        now: timestamp,
       }))
     },
     tango() {
@@ -109,7 +107,7 @@ export const useGameSessionStore = create<GameSessionStore>((set) => ({
       set((state) => ({ game: interruptVisibility(state.game) }))
     },
     resetSession() {
-      set((state) => ({ game: resetSession(state.game), now: Date.now() }))
+      set((state) => ({ game: resetSession(state.game) }))
     },
     updatePreference(key, value) {
       set((state) => ({
@@ -121,11 +119,13 @@ export const useGameSessionStore = create<GameSessionStore>((set) => ({
         game: hydratePreferences(state.game, preferences),
       }))
     },
-    setNow(now) {
-      set({ now })
+    hydrateSession(game) {
+      set((state) => ({
+        game: hydrateSession(state.game, game),
+      }))
     },
-    setAudioLevel(audioLevel) {
-      set({ audioLevel })
+    setAppMode(appMode) {
+      set({ appMode })
     },
     setCapabilities(patch) {
       set((state) => ({

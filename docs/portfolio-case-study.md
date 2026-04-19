@@ -64,6 +64,8 @@ The orchestration hook handles:
 - immersive browser features
 - persistence
 
+The active playback loop is intentionally local to the stage experience. Tension and audio meter state update there, not in the global store, so active rounds avoid app-wide rerenders.
+
 ### Adapter layer
 
 Adapters isolate platform behavior:
@@ -97,6 +99,8 @@ The Web Audio graph uses a low procedural bed that intensifies with round progre
 
 If the document becomes hidden during a live round, the round is invalidated and reset. This is a practical integrity rule, not just a lifecycle demo.
 
+The app also persists interrupted sessions locally. A recent saved session restores safely on reload, while a saved in-progress round comes back as a ready-to-restart state instead of resuming an invisible timer mid-stream.
+
 ### Immersive mode
 
 Wake lock and fullscreen are optional toggles. They activate only when supported and never block the core experience.
@@ -112,12 +116,20 @@ The implementation includes:
 - service tests for valid progression and invalid session setup
 - randomness tests for bounds and deterministic replay
 - adapter tests for support detection boundaries
+- session restore tests for recent vs stale persisted state
+- app-shell tests proving portfolio mode does not change gameplay flow
 
 The project also passes:
 
 - lint
 - test
 - production build
+
+### What each check proves
+
+- `npm run lint`: React hooks, refs, and TypeScript-facing code patterns stay consistent during the runtime split.
+- `npm run test:run`: game transitions, randomness, persistence, and UI shell behavior remain correct under change.
+- `npm run build`: the production bundle still compiles cleanly after the session/runtime refactor.
 
 ## What I Would Extend Next
 

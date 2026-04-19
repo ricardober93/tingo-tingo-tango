@@ -7,6 +7,7 @@ This build is intentionally structured to show frontend engineering decisions, n
 - `zustand` owns application state and actions.
 - Domain services own the actual game rules.
 - Browser APIs live in adapters for audio, visibility, wake lock, fullscreen, haptics, and storage.
+- Playback runtime stays local to the stage so active rounds do not push frame-by-frame state through the global store.
 - Round timing uses browser entropy plus a deterministic PRNG so the randomness model is explainable and testable.
 
 ## Run It
@@ -39,7 +40,7 @@ src/
   lib/                 small formatting helpers
 ```
 
-`zustand` is used as the application state layer. The store delegates the actual game rules to explicit domain services such as `beginSession`, `startRound`, `passTurn`, and `triggerTango`, which keeps the flow readable without a large reducer switch.
+`zustand` is used as the application state layer for durable session state and app mode. The store delegates the actual game rules to explicit domain services such as `beginSession`, `startRound`, `passTurn`, and `triggerTango`, while playback tension and live audio meter state stay local to the stage runtime.
 
 ### 2. Randomness with shape
 
@@ -66,9 +67,16 @@ The fallback strategy is documented here because it is part of the requirement: 
 - `Screen Wake Lock API`: optional immersive mode
 - `Fullscreen API`: optional immersive mode
 - `Vibration API`: optional pass/tango feedback on supported devices
-- `localStorage`: preference persistence
+- `localStorage`: preference and interrupted-session persistence
 
 Every non-essential API is progressive enhancement. Unsupported features fail soft and the core game remains playable.
+
+## Play Mode vs Portfolio Mode
+
+- `Play mode`: default, player-facing presentation with no technical sidebar.
+- `Portfolio mode`: opt-in reviewer view with architecture notes, browser capability state, and round randomness metadata.
+
+This keeps the first impression product-focused without removing the engineering story from the live demo.
 
 ## Gameplay Flow
 
@@ -86,6 +94,14 @@ The current implementation has been verified with:
 - `npm run lint`
 - `npm run test:run`
 - `npm run build`
+
+Those checks now cover:
+
+- domain flow and invalid setup handling
+- deterministic randomness and crypto-backed session IDs
+- session restore acceptance and stale-payload rejection
+- storage adapter persistence behavior
+- app-shell behavior showing that portfolio mode does not block gameplay flow
 
 ## Portfolio Notes
 

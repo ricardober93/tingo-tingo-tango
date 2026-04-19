@@ -241,7 +241,7 @@ class WebAudioEngine implements AudioEngine {
     }
 
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'es-CO'
+    utterance.lang = 'en-US'
     utterance.rate = rate
     utterance.pitch = pitch
     utterance.volume = 0.9

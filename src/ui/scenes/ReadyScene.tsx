@@ -19,8 +19,8 @@ export function ReadyScene({
       <h1>{resumedFromInterruption ? 'Round reset.' : 'Everyone ready.'}</h1>
       <p className="scene__lede">
         {resumedFromInterruption
-          ? 'The tab was hidden, so the timing was discarded. Restart the round cleanly.'
-          : `${starter?.name ?? 'The first player'} starts with the device. Timing stays hidden.`}
+          ? 'The live round was interrupted. Restart the hidden countdown cleanly from this handoff.'
+          : `${starter?.name ?? 'The first player'} starts with the device. The countdown stays hidden.`}
       </p>
       <button type="button" className="button" onClick={onStartRound}>
         Start hidden countdown

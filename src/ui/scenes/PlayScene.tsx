@@ -5,6 +5,7 @@ interface PlaySceneProps {
   currentPlayer: Player | null
   passCount: number
   progressPercent: number
+  canPass: boolean
   onPass: () => void
 }
 
@@ -13,6 +14,7 @@ export function PlayScene({
   currentPlayer,
   passCount,
   progressPercent,
+  canPass,
   onPass,
 }: PlaySceneProps) {
   return (
@@ -27,10 +29,16 @@ export function PlayScene({
       </div>
       <h1>{currentPlayer?.name ?? 'Pass'}</h1>
       <p className="scene__lede">
-        Pases: {passCount}. El juego canta <strong>tingo, tingo</strong> mientras sube la
-        barra y remata con <strong>tango</strong> al final.
+        {passCount} passes so far. The game whispers <strong>tingo</strong> as the
+        tension rises and lands on <strong>tango</strong> without warning.
       </p>
-      <button type="button" className="button button--danger" onClick={onPass}>
+      <button
+        type="button"
+        className="button button--danger"
+        onClick={onPass}
+        disabled={!canPass}
+        aria-disabled={!canPass}
+      >
         Pass the device
       </button>
     </div>

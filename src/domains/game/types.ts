@@ -5,6 +5,8 @@ export type GamePhase =
   | 'round-result'
   | 'session-summary'
 
+export type AppMode = 'play' | 'portfolio'
+
 export type SeedSource = 'crypto' | 'time-fallback'
 
 export interface PlayerStats {
@@ -101,3 +103,10 @@ export interface GameState {
 }
 
 export type PreferenceKey = keyof Preferences
+
+export interface PersistedSessionPayload {
+  version: number
+  sessionId: string
+  savedAt: number
+  game: GameState
+}

@@ -1,16 +1,16 @@
 import type { SessionSummary } from '../../domains/game/types'
 
 const PENALTIES = [
-  'Canta el coro de una canción sin música durante 20 segundos.',
-  'Haz una imitación dramática de un narrador de fútbol.',
-  'Cuenta un chiste malo y mantén la seriedad hasta el final.',
-  'Baila 15 segundos sin moverte del mismo punto.',
-  'Habla como robot durante la próxima ronda completa.',
-  'Di tres elogios absurdamente serios al ganador.',
-  'Haz una pose épica y sostenla durante 10 segundos.',
-  'Cuenta una mini historia de terror en una sola frase.',
-  'Improvisa un comercial de jabón por 12 segundos.',
-  'Haz beatbox o intenta hacerlo durante 8 segundos.',
+  'Sing the chorus of a song without music for 20 seconds.',
+  'Do an overly dramatic sports commentator impression.',
+  'Tell a bad joke and keep a perfectly serious face.',
+  'Dance in place for 15 seconds without moving your feet.',
+  'Speak like a robot for the entire next round.',
+  'Give the winner three absurdly serious compliments.',
+  'Hold an epic hero pose for 10 seconds.',
+  'Tell a one-sentence mini horror story.',
+  'Improvise a soap commercial for 12 seconds.',
+  'Attempt beatbox for 8 seconds, confidently.',
 ]
 
 function scoreText(value: string) {

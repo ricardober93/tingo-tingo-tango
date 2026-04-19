@@ -19,11 +19,11 @@ export function RoundResultScene({
       <h1>TANGO</h1>
       <p className="scene__lede">
         {result.isSessionComplete
-          ? `${eliminatedPlayer?.name ?? 'Player'} quedó fuera. ${winner?.name ?? 'Ganador'} es la última persona en pie.`
-          : `${eliminatedPlayer?.name ?? 'Player'} quedó fuera. ${result.survivingPlayerIds.length} jugadores siguen en rotación.`}
+          ? `${eliminatedPlayer?.name ?? 'A player'} is out. ${winner?.name ?? 'The winner'} is the last player standing.`
+          : `${eliminatedPlayer?.name ?? 'A player'} is out. ${result.survivingPlayerIds.length} players remain in the rotation.`}
       </p>
       <button type="button" className="button" onClick={onContinue}>
-        {result.isSessionComplete ? 'Ver resumen y penitencias' : 'Preparar siguiente ronda'}
+        {result.isSessionComplete ? 'Review the summary' : 'Prepare the next round'}
       </button>
     </div>
   )

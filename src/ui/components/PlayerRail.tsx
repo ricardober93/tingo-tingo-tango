@@ -17,7 +17,7 @@ export function PlayerRail({ players, activePlayerId }: PlayerRailProps) {
         >
           <span className="player-rail__name">{player.name}</span>
           <span className="player-rail__meta">
-            {player.eliminated ? 'Out' : `${player.stats.passes} passes`}
+            {player.eliminated ? 'Eliminated' : `${player.stats.passes} passes`}
           </span>
         </li>
       ))}

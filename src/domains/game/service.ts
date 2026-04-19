@@ -4,18 +4,27 @@ import {
   MIN_PLAYERS,
   ROUND_DISTRIBUTION_MODE,
   ROUND_DURATION_BOUNDS,
+  SESSION_RESTORE_WINDOW_MS,
+  SESSION_STORAGE_VERSION,
 } from './constants'
 import { selectLeaderboard, selectNextLivingPlayerId } from './selectors'
+import { hashToUint32 } from '../../adapters/random/prng'
 import type {
   GameState,
   Player,
   PreferenceKey,
+  PersistedSessionPayload,
   Preferences,
   ReadyRound,
   RoundRandomnessMeta,
   RoundResult,
   SessionSummary,
 } from './types'
+
+interface CryptoLike {
+  randomUUID?: () => string
+  getRandomValues?: <T extends ArrayBufferView>(array: T) => T
+}
 
 function createPlayer(name: string, index: number): Player {
   return {
@@ -52,8 +61,29 @@ export function createDefaultPreferences(): Preferences {
   }
 }
 
-function createSessionId() {
-  return `session-${Math.random().toString(36).slice(2, 10)}`
+function fallbackSessionToken(
+  now: () => number = Date.now,
+  performanceNow: () => number = () => globalThis.performance?.now() ?? 0,
+) {
+  const seedValue = hashToUint32(`${now()}-${performanceNow()}`)
+  return seedValue.toString(16).padStart(8, '0')
+}
+
+export function createSessionId(
+  cryptoApi: CryptoLike | undefined = globalThis.crypto as CryptoLike | undefined,
+  now: () => number = Date.now,
+  performanceNow: () => number = () => globalThis.performance?.now() ?? 0,
+) {
+  if (cryptoApi?.randomUUID) {
+    return `session-${cryptoApi.randomUUID()}`
+  }
+
+  if (cryptoApi?.getRandomValues) {
+    const values = cryptoApi.getRandomValues(new Uint32Array(2))
+    return `session-${values[0].toString(16)}${values[1].toString(16)}`
+  }
+
+  return `session-${fallbackSessionToken(now, performanceNow)}`
 }
 
 function buildReadyRound(players: Player[], index: number, starterPlayerId?: string): ReadyRound {
@@ -166,7 +196,7 @@ export function addPlayer(state: GameState): GameState {
 
   return {
     ...state,
-    players: [...state.players, createPlayer(`Jugador ${nextIndex}`, nextIndex - 1)],
+    players: [...state.players, createPlayer(`Player ${nextIndex}`, nextIndex - 1)],
     validationError: null,
   }
 }
@@ -207,7 +237,7 @@ export function beginSession(state: GameState): GameState {
     summary: null,
     validationError: null,
     interruptionCount: 0,
-    message: 'Session ready. Start the round on the same device and pass fast.',
+    message: 'Session ready. Start the hidden countdown and pass the device quickly.',
   }
 }
 
@@ -234,7 +264,7 @@ export function startRound(
     },
     readyRound: null,
     message: state.readyRound.resumedFromInterruption
-      ? 'Round restarted after the tab became hidden.'
+      ? 'Round restored. Restart the hidden countdown cleanly.'
       : 'Round live. Pass the device before tango lands.',
   }
 }
@@ -318,7 +348,7 @@ export function triggerTango(state: GameState): GameState {
     round: null,
     lastResult,
     message: winnerId
-      ? 'Session complete. Review the summary or restart.'
+      ? 'Session complete. Review the summary or start again.'
       : 'Round complete. Advance to the next hidden countdown.',
   }
 }
@@ -345,6 +375,7 @@ export function acknowledgeResult(state: GameState): GameState {
     phase: 'ready',
     readyRound: prepareNextRound(state.players, state.lastResult),
     summary: null,
+    message: 'Next round ready. Hand the device to the next starter.',
   }
 }
 
@@ -363,7 +394,7 @@ export function interruptVisibility(state: GameState): GameState {
     },
     round: null,
     interruptionCount: state.interruptionCount + 1,
-    message: 'The round was reset because the tab became hidden.',
+    message: 'The round was interrupted while the tab was hidden. Restart when everyone is ready.',
   }
 }
 
@@ -395,5 +426,53 @@ export function hydratePreferences(
       ...state.preferences,
       ...preferences,
     },
+  }
+}
+
+export function hydrateSession(state: GameState, nextGame: GameState): GameState {
+  return {
+    ...nextGame,
+    preferences: {
+      ...nextGame.preferences,
+      ...state.preferences,
+    },
+  }
+}
+
+export function restorePersistedSession(
+  payload: PersistedSessionPayload | null,
+  now = Date.now(),
+): GameState | null {
+  if (!payload || payload.version !== SESSION_STORAGE_VERSION) {
+    return null
+  }
+
+  if (now - payload.savedAt > SESSION_RESTORE_WINDOW_MS) {
+    return null
+  }
+
+  if (payload.game.phase === 'setup') {
+    return null
+  }
+
+  if (payload.game.phase === 'playing' && payload.game.round) {
+    const interrupted = interruptVisibility(payload.game)
+    return {
+      ...interrupted,
+      message: 'Session restored. Restart the interrupted round when everyone is ready.',
+    }
+  }
+
+  return {
+    ...payload.game,
+    validationError: null,
+    message:
+      payload.game.phase === 'ready'
+        ? 'Session restored. Start the hidden countdown when everyone is ready.'
+        : payload.game.phase === 'round-result'
+          ? 'Session restored. Review the round result and continue.'
+          : payload.game.phase === 'session-summary'
+            ? 'Session restored. Review the session summary or start again.'
+            : payload.game.message,
   }
 }

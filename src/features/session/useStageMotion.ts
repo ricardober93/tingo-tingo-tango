@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { GamePhase } from '../../domains/game/types'
+import { useReducedMotion } from './useReducedMotion'
 
 interface StageMotionInput {
   phase: GamePhase
@@ -14,9 +15,10 @@ export function useStageMotion({
 }: StageMotionInput) {
   const haloRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
-    if (phase !== 'playing') {
+    if (phase !== 'playing' || reducedMotion) {
       return
     }
 
@@ -40,10 +42,10 @@ export function useStageMotion({
         easing: 'ease-out',
       },
     )
-  }, [passCount, phase])
+  }, [passCount, phase, reducedMotion])
 
   useEffect(() => {
-    if (phase !== 'round-result' && phase !== 'session-summary') {
+    if ((phase !== 'round-result' && phase !== 'session-summary') || reducedMotion) {
       return
     }
 
@@ -58,7 +60,7 @@ export function useStageMotion({
         easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
       },
     )
-  }, [phase, resultRoundIndex])
+  }, [phase, reducedMotion, resultRoundIndex])
 
   return { haloRef, contentRef }
 }

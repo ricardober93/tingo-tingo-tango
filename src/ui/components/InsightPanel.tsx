@@ -61,7 +61,7 @@ export function InsightPanel({ game, capabilities }: InsightPanelProps) {
           </div>
           <div>
             <dt>Duration</dt>
-            <dd>{game.round ? formatDuration(game.round.randomness.durationMs) : 'Hidden during play'}</dd>
+            <dd>{game.round ? formatDuration(game.round.randomness.durationMs) : 'Generated on round start'}</dd>
           </div>
         </dl>
         {game.preferences.debugEnabled && game.round ? (

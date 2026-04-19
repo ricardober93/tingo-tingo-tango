@@ -30,7 +30,7 @@ export function SessionSummaryScene({ summary, onRestart }: SessionSummarySceneP
       </ol>
 
       <section className="penalties">
-        <p className="eyebrow">Penitencias finales</p>
+        <p className="eyebrow">Final prompts</p>
         <ul className="penalties__list">
           {penalties.map((penalty) => (
             <li key={penalty}>{penalty}</li>

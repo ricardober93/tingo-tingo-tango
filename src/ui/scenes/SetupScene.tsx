@@ -19,24 +19,25 @@ export function SetupScene({
 }: SetupSceneProps) {
   return (
     <div className="scene scene--setup">
-      <p className="eyebrow">One-device local session</p>
+      <p className="eyebrow">One-device local game</p>
       <h1>Tingo Tingo Tango</h1>
       <p className="scene__lede">
-        Configure the circle, keep one hand on the device, and let the browser build the
-        tension for you.
+        Build the circle, keep one hand on the device, and let the hidden countdown do
+        the rest.
       </p>
 
       <div className="setup-list">
-        {players.map((player) => (
+        {players.map((player, index) => (
           <label key={player.id} className="setup-list__row">
-            <span>Player</span>
+            <span>{`Player ${index + 1}`}</span>
             <input
               value={player.name}
               onChange={(event) => onNameChange(player.id, event.target.value)}
               placeholder="Player name"
+              aria-label={`Player ${index + 1} name`}
             />
             <button type="button" onClick={() => onRemovePlayer(player.id)}>
-              Remove
+              Remove player
             </button>
           </label>
         ))}
@@ -47,11 +48,15 @@ export function SetupScene({
           Add player
         </button>
         <button type="button" className="button" onClick={onStart}>
-          Build session
+          Start session
         </button>
       </div>
 
-      {validationError ? <p className="scene__error">{validationError}</p> : null}
+      {validationError ? (
+        <p className="scene__error" role="alert">
+          {validationError}
+        </p>
+      ) : null}
     </div>
   )
 }

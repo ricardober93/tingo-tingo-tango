@@ -4,6 +4,20 @@ import type { Preferences } from '../../domains/game/types'
 interface StorageLike {
   getItem: (key: string) => string | null
   setItem: (key: string, value: string) => void
+  removeItem?: (key: string) => void
+}
+
+export function isStorageAvailable(
+  storage: StorageLike | undefined =
+    typeof localStorage !== 'undefined' ? localStorage : undefined,
+) {
+  try {
+    storage?.setItem('__tingo_probe__', '1')
+    storage?.removeItem?.('__tingo_probe__')
+    return Boolean(storage)
+  } catch {
+    return false
+  }
 }
 
 export function loadPreferences(
